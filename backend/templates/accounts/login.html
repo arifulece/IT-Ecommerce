@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto bg-white border rounded-lg p-8">
+  <h1 class="text-2xl font-bold mb-6 text-center">Login</h1>
+  <form method="post" class="space-y-4">
+    {% csrf_token %}
+    {% for field in form %}
+    <div>
+      <label class="block text-sm font-medium mb-1">{{ field.label }}</label>
+      {{ field }}
+      {% for error in field.errors %}<p class="text-xs text-red-600 mt-1">{{ error }}</p>{% endfor %}
+    </div>
+    {% endfor %}
+    {% for error in form.non_field_errors %}<p class="text-xs text-red-600">{{ error }}</p>{% endfor %}
+    <button class="w-full bg-brand text-white font-semibold py-2.5 rounded-md hover:bg-brand-dark">Login</button>
+  </form>
+  <p class="text-sm text-gray-500 text-center mt-4">
+    New here? <a href="{% url 'accounts:register' %}" class="text-brand hover:underline">Create an account</a>
+  </p>
+</div>
+{% endblock %}

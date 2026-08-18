@@ -1,0 +1,167 @@
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}{{ SITE_NAME }}{% endblock %} - Buy, Sell &amp; Service IT Equipment</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          brand: {
+            DEFAULT: '#0d6efd',
+            dark: '#0a58ca',
+            light: '#e7f1ff'
+          }
+        }
+      }
+    }
+  }
+</script>
+<style>
+  .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .group:hover .group-hover-flex { display: flex; }
+</style>
+</head>
+<body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen">
+
+<!-- Top bar -->
+<div class="bg-gray-900 text-gray-300 text-xs">
+  <div class="max-w-7xl mx-auto px-4 py-1.5 flex justify-between items-center">
+    <span>📞 Hotline: 01XXXXXXXXX | ✉️ support@{{ SITE_NAME|lower }}.com</span>
+    <span class="hidden sm:block">Genuine products &amp; certified technicians across Bangladesh</span>
+  </div>
+</div>
+
+<!-- Header -->
+<header class="bg-white shadow-sm sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="flex items-center justify-between py-3 gap-4">
+      <a href="{% url 'core:home' %}" class="text-2xl font-extrabold text-brand shrink-0">
+        🖥️ {{ SITE_NAME }}
+      </a>
+
+      <form action="{% url 'catalog:product_search' %}" method="get" class="hidden md:flex flex-1 max-w-xl">
+        <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Search laptop, printer, UPS, RAM..."
+               class="w-full border border-gray-300 rounded-l-md px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand">
+        <button class="bg-brand hover:bg-brand-dark text-white px-4 rounded-r-md text-sm font-medium">Search</button>
+      </form>
+
+      <div class="flex items-center gap-4 text-sm shrink-0">
+        <a href="{% url 'orders:cart_detail' %}" class="relative flex items-center gap-1 font-medium text-gray-700 hover:text-brand">
+          🛒 <span class="hidden sm:inline">Cart</span>
+          {% if cart_item_count %}
+          <span class="absolute -top-2 -right-3 bg-red-600 text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center">{{ cart_item_count }}</span>
+          {% endif %}
+        </a>
+        {% if user.is_authenticated %}
+        <div class="relative group">
+          <button class="font-medium text-gray-700 hover:text-brand">👤 {{ user.username }}</button>
+          <div class="hidden group-hover:block group-hover-flex absolute right-0 bg-white border rounded-md shadow-lg w-44 py-1 text-gray-700">
+            <a href="{% url 'accounts:profile' %}" class="block px-4 py-2 hover:bg-gray-50">My Profile</a>
+            <a href="{% url 'accounts:order_history' %}" class="block px-4 py-2 hover:bg-gray-50">Order History</a>
+            <a href="{% url 'accounts:wishlist' %}" class="block px-4 py-2 hover:bg-gray-50">Wishlist</a>
+            <a href="{% url 'accounts:logout' %}" class="block px-4 py-2 hover:bg-gray-50 text-red-600">Logout</a>
+          </div>
+        </div>
+        {% else %}
+        <a href="{% url 'accounts:login' %}" class="font-medium text-gray-700 hover:text-brand">Login</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Main nav -->
+    <nav class="hidden md:flex items-center gap-6 py-2 border-t text-sm font-medium text-gray-700">
+      <div class="relative group">
+        <button class="hover:text-brand flex items-center gap-1">Products ▾</button>
+        <div class="hidden group-hover:grid group-hover-flex absolute left-0 top-full bg-white border rounded-md shadow-lg grid-cols-2 gap-x-8 gap-y-2 p-5 w-[520px] z-50">
+          {% for cat in nav_categories %}
+          <div>
+            <a href="{{ cat.get_absolute_url }}" class="block font-semibold text-gray-900 hover:text-brand mb-1">{{ cat.name }}</a>
+            {% for child in cat.children.all %}
+            <a href="{{ child.get_absolute_url }}" class="block text-gray-600 hover:text-brand text-xs py-0.5">{{ child.name }}</a>
+            {% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <a href="{% url 'catalog:used_products' %}" class="hover:text-brand">Used Products</a>
+      <a href="{% url 'services:service_list' %}" class="hover:text-brand">Services</a>
+      <a href="{% url 'sell:sell_device' %}" class="hover:text-brand text-brand font-semibold">Sell Your Device</a>
+      <a href="{% url 'core:offers' %}" class="hover:text-brand">Offers</a>
+      <a href="{% url 'core:contact' %}" class="hover:text-brand">Contact</a>
+    </nav>
+  </div>
+
+  <!-- Mobile nav -->
+  <div class="md:hidden border-t px-4 py-2 flex gap-4 overflow-x-auto text-xs font-medium text-gray-700 whitespace-nowrap">
+    <a href="{% url 'catalog:used_products' %}">Used Products</a>
+    <a href="{% url 'services:service_list' %}">Services</a>
+    <a href="{% url 'sell:sell_device' %}" class="text-brand font-semibold">Sell Your Device</a>
+    <a href="{% url 'core:offers' %}">Offers</a>
+    <a href="{% url 'core:contact' %}">Contact</a>
+  </div>
+  <form action="{% url 'catalog:product_search' %}" method="get" class="md:hidden px-4 pb-3 flex">
+    <input type="text" name="q" placeholder="Search products..." class="w-full border rounded-l-md px-3 py-1.5 text-sm">
+    <button class="bg-brand text-white px-3 rounded-r-md text-sm">Go</button>
+  </form>
+</header>
+
+<!-- Messages -->
+{% if messages %}
+<div class="max-w-7xl mx-auto px-4 mt-3 space-y-2">
+  {% for message in messages %}
+  <div class="px-4 py-2 rounded-md text-sm {% if message.tags == 'success' %}bg-green-100 text-green-800{% elif message.tags == 'error' %}bg-red-100 text-red-800{% else %}bg-blue-100 text-blue-800{% endif %}">
+    {{ message }}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<main class="flex-1 max-w-7xl mx-auto w-full px-4 py-6">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- Footer -->
+<footer class="bg-gray-900 text-gray-300 mt-10">
+  <div class="max-w-7xl mx-auto px-4 py-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 text-sm">
+    <div>
+      <h4 class="text-white font-bold text-lg mb-3">{{ SITE_NAME }}</h4>
+      <p class="text-gray-400">Your trusted partner for new &amp; used computers, printers, CCTV, networking gear, and professional IT servicing across Bangladesh.</p>
+    </div>
+    <div>
+      <h5 class="text-white font-semibold mb-3">Shop</h5>
+      <ul class="space-y-1.5 text-gray-400">
+        <li><a href="{% url 'catalog:used_products' %}" class="hover:text-white">Used Products</a></li>
+        <li><a href="{% url 'core:offers' %}" class="hover:text-white">Offers</a></li>
+        <li><a href="{% url 'sell:sell_device' %}" class="hover:text-white">Sell Your Device</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5 class="text-white font-semibold mb-3">Services</h5>
+      <ul class="space-y-1.5 text-gray-400">
+        {% for svc in service_categories|slice:":6" %}
+        <li><a href="{% url 'services:service_list' %}" class="hover:text-white">{{ svc.name }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div>
+      <h5 class="text-white font-semibold mb-3">Contact</h5>
+      <ul class="space-y-1.5 text-gray-400">
+        <li>📍 Dhaka, Bangladesh</li>
+        <li>📞 01XXXXXXXXX</li>
+        <li>✉️ support@{{ SITE_NAME|lower }}.com</li>
+        <li>🕐 Sat-Thu, 10am - 8pm</li>
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-gray-800 text-center text-xs text-gray-500 py-4">
+    &copy; {% now "Y" %} {{ SITE_NAME }}. All rights reserved.
+  </div>
+</footer>
+
+</body>
+</html>

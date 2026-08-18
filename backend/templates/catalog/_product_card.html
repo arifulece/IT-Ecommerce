@@ -1,0 +1,35 @@
+{% load humanize %}
+<div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition group">
+  <a href="{{ product.get_absolute_url }}" class="block relative">
+    {% with product.images.first as img %}
+    {% if img %}
+      <img src="{{ img.image.url }}" alt="{{ product.name }}" class="w-full h-40 object-cover">
+    {% else %}
+      <div class="w-full h-40 bg-gray-100 flex items-center justify-center text-4xl">🖥️</div>
+    {% endif %}
+    {% endwith %}
+    {% if product.discount_percent %}
+    <span class="absolute top-2 left-2 bg-red-600 text-white text-xs font-bold px-2 py-0.5 rounded">-{{ product.discount_percent }}%</span>
+    {% endif %}
+    {% if product.is_used %}
+    <span class="absolute top-2 right-2 bg-amber-500 text-white text-xs font-bold px-2 py-0.5 rounded">Used</span>
+    {% endif %}
+  </a>
+  <div class="p-3">
+    {% if product.brand %}<p class="text-xs text-gray-400">{{ product.brand.name }}</p>{% endif %}
+    <a href="{{ product.get_absolute_url }}" class="block font-medium text-sm text-gray-800 hover:text-brand line-clamp-2 h-10">{{ product.name }}</a>
+    <div class="mt-2 flex items-baseline gap-2">
+      <span class="text-brand font-bold">৳{{ product.price|intcomma }}</span>
+      {% if product.compare_at_price %}
+      <span class="text-xs text-gray-400 line-through">৳{{ product.compare_at_price|intcomma }}</span>
+      {% endif %}
+    </div>
+    <form action="{% url 'orders:cart_add' product.id %}" method="post" class="mt-2">
+      {% csrf_token %}
+      <input type="hidden" name="quantity" value="1">
+      <button class="w-full bg-brand-light text-brand text-xs font-semibold py-1.5 rounded hover:bg-brand hover:text-white transition">
+        Add to Cart
+      </button>
+    </form>
+  </div>
+</div>

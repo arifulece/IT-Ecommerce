@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Offers{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">🔥 Current Offers</h1>
+{% if products %}
+<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+  {% for product in products %}
+    {% include "catalog/_product_card.html" %}
+  {% endfor %}
+</div>
+{% else %}
+<p class="text-gray-500">No active offers right now. Check back soon!</p>
+{% endif %}
+{% endblock %}

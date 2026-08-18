@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Book a Service{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto">
+  <h1 class="text-2xl font-bold mb-6">Book a Service</h1>
+  <form method="post" class="bg-white border rounded-lg p-6 space-y-4">
+    {% csrf_token %}
+    <div>
+      <label class="block text-sm font-medium mb-1">Select Service</label>
+      {{ form.service }}
+    </div>
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium mb-1">Full Name</label>
+        {{ form.full_name }}
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Phone</label>
+        {{ form.phone }}
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Email (optional)</label>
+        {{ form.email }}
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">City</label>
+        {{ form.city }}
+      </div>
+    </div>
+    <div>
+      <label class="block text-sm font-medium mb-1">Address</label>
+      {{ form.address }}
+    </div>
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium mb-1">Preferred Date</label>
+        {{ form.preferred_date }}
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Preferred Time</label>
+        {{ form.preferred_time_slot }}
+      </div>
+    </div>
+    <div>
+      <label class="block text-sm font-medium mb-1">Describe the Problem</label>
+      {{ form.problem_description }}
+    </div>
+    <button class="w-full bg-brand text-white font-semibold py-3 rounded-md hover:bg-brand-dark">Confirm Booking</button>
+  </form>
+</div>
+{% endblock %}

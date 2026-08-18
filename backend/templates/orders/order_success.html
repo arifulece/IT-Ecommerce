@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Order Placed{% endblock %}
+{% block content %}
+<div class="max-w-xl mx-auto bg-white border rounded-lg p-8 text-center">
+  <div class="text-5xl mb-4">✅</div>
+  <h1 class="text-2xl font-bold mb-2">Thank you, {{ order.full_name }}!</h1>
+  <p class="text-gray-600 mb-6">Your order <strong>#{{ order.id }}</strong> has been placed successfully. We'll call {{ order.phone }} shortly to confirm.</p>
+  <div class="bg-gray-50 rounded-md p-4 text-left text-sm mb-6">
+    <div class="flex justify-between mb-1"><span>Subtotal</span><span>৳{{ order.subtotal|intcomma }}</span></div>
+    <div class="flex justify-between mb-1"><span>Delivery Fee</span><span>৳{{ order.delivery_fee|intcomma }}</span></div>
+    <div class="flex justify-between font-bold border-t pt-2 mt-2"><span>Total</span><span>৳{{ order.total|intcomma }}</span></div>
+    <div class="flex justify-between mt-2"><span>Payment</span><span>{{ order.get_payment_method_display }}</span></div>
+  </div>
+  <a href="{% url 'core:home' %}" class="inline-block bg-brand text-white font-semibold px-6 py-2.5 rounded-md hover:bg-brand-dark">Continue Shopping</a>
+</div>
+{% endblock %}

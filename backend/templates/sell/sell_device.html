@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Sell Your Device{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto">
+  <h1 class="text-2xl font-bold mb-2">Sell Your Device</h1>
+  <p class="text-gray-600 mb-6">Get a fair price for your old laptop, desktop, printer, or UPS. Fill in the details below and our team will call you with an offer within 24 hours.</p>
+
+  <form method="post" enctype="multipart/form-data" class="bg-white border rounded-lg p-6 space-y-5">
+    {% csrf_token %}
+
+    <h3 class="font-semibold text-gray-800 border-b pb-2">Device Information</h3>
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium mb-1">Device Type</label>
+        {{ form.device_type }}
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Condition</label>
+        {{ form.condition }}
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Brand</label>
+        {{ form.brand }}
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Model</label>
+        {{ form.model_name }}
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Purchase Year</label>
+        {{ form.purchase_year }}
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Your Expected Price (৳, optional)</label>
+        {{ form.expected_price }}
+      </div>
+    </div>
+    <div>
+      <label class="block text-sm font-medium mb-1">Description (specs, accessories, known issues)</label>
+      {{ form.description }}
+    </div>
+
+    <h3 class="font-semibold text-gray-800 border-b pb-2 pt-2">Photos (up to 3)</h3>
+    <div class="grid sm:grid-cols-3 gap-4">
+      <div>{{ form.photo1 }}</div>
+      <div>{{ form.photo2 }}</div>
+      <div>{{ form.photo3 }}</div>
+    </div>
+
+    <h3 class="font-semibold text-gray-800 border-b pb-2 pt-2">Contact & Pickup Details</h3>
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium mb-1">Full Name</label>
+        {{ form.full_name }}
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Phone</label>
+        {{ form.phone }}
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">Email (optional)</label>
+        {{ form.email }}
+      </div>
+      <div>
+        <label class="block text-sm font-medium mb-1">City</label>
+        {{ form.city }}
+      </div>
+    </div>
+    <div>
+      <label class="block text-sm font-medium mb-1">Pickup Address</label>
+      {{ form.address }}
+    </div>
+
+    <button class="w-full bg-brand text-white font-semibold py-3 rounded-md hover:bg-brand-dark">Submit for Price Offer</button>
+  </form>
+</div>
+{% endblock %}

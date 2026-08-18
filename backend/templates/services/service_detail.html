@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}{{ service.name }}{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white border rounded-lg p-8">
+  <div class="text-4xl mb-3">🔧</div>
+  <h1 class="text-2xl font-bold mb-2">{{ service.name }}</h1>
+  {% if service.starting_price %}
+  <p class="text-brand font-bold text-lg mb-4">Starting at ৳{{ service.starting_price|intcomma }}</p>
+  {% endif %}
+  <p class="text-gray-600 mb-6">{{ service.description|default:service.short_description }}</p>
+  <a href="{% url 'services:book_service' service.slug %}" class="inline-block bg-brand text-white font-semibold px-6 py-2.5 rounded-md hover:bg-brand-dark">
+    Book This Service
+  </a>
+</div>
+{% endblock %}

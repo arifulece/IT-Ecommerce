@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load humanize %}
+{% block title %}Your Cart{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-6">Your Cart</h1>
+
+{% if cart|length == 0 %}
+<div class="bg-white border rounded-lg p-10 text-center text-gray-500">
+  Your cart is empty. <a href="{% url 'core:home' %}" class="text-brand hover:underline">Continue shopping</a>
+</div>
+{% else %}
+<div class="grid md:grid-cols-3 gap-6">
+  <div class="md:col-span-2 space-y-3">
+    {% for item in cart %}
+    <div class="bg-white border rounded-lg p-4 flex items-center gap-4">
+      {% with item.product.images.first as img %}
+      {% if img %}
+      <img src="{{ img.image.url }}" class="w-16 h-16 object-cover rounded">
+      {% else %}
+      <div class="w-16 h-16 bg-gray-100 rounded flex items-center justify-center text-2xl">🖥️</div>
+      {% endif %}
+      {% endwith %}
+      <div class="flex-1">
+        <a href="{{ item.product.get_absolute_url }}" class="font-medium text-sm hover:text-brand">{{ item.product.name }}</a>
+        <p class="text-xs text-gray-500">৳{{ item.price|intcomma }} each</p>
+      </div>
+      <form action="{% url 'orders:cart_update' item.product.id %}" method="post" class="flex items-center gap-1">
+        {% csrf_token %}
+        <input type="number" name="quantity" value="{{ item.quantity }}" min="1" class="w-14 border rounded-md px-2 py-1 text-sm">
+        <button class="text-xs text-brand hover:underline">Update</button>
+      </form>
+      <p class="font-semibold text-sm w-20 text-right">৳{{ item.line_total|intcomma }}</p>
+      <form action="{% url 'orders:cart_remove' item.product.id %}" method="post">
+        {% csrf_token %}
+        <button class="text-red-500 hover:text-red-700 text-sm">✕</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="bg-white border rounded-lg p-5 h-fit">
+    <h3 class="font-semibold mb-3">Order Summary</h3>
+    <div class="flex justify-between text-sm mb-2">
+      <span class="text-gray-500">Subtotal</span>
+      <span class="font-medium">৳{{ cart.get_total|intcomma }}</span>
+    </div>
+    <p class="text-xs text-gray-400 mb-4">Delivery fee calculated at checkout</p>
+    <a href="{% url 'orders:checkout' %}" class="block text-center bg-brand text-white font-semibold py-3 rounded-md hover:bg-brand-dark">
+      Proceed to Checkout
+    </a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}
+  {% if category %}{{ category.name }}{% elif is_used_page %}Used Products{% elif query %}Search: {{ query }}{% else %}Products{% endif %}
+{% endblock %}
+{% block content %}
+
+<div class="mb-6">
+  <h1 class="text-2xl font-bold">
+    {% if category %}{{ category.name }}
+    {% elif is_used_page %}Used Products
+    {% elif query %}Search results for "{{ query }}"
+    {% else %}All Products{% endif %}
+  </h1>
+  <p class="text-sm text-gray-500 mt-1">{{ page_obj.paginator.count }} product(s) found</p>
+</div>
+
+<div class="flex flex-col md:flex-row gap-6">
+  <!-- Filters -->
+  <aside class="w-full md:w-64 shrink-0">
+    <form method="get" class="bg-white border rounded-lg p-4 space-y-5 sticky top-24">
+      {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+
+      <div>
+        <h3 class="font-semibold text-sm mb-2">Condition</h3>
+        <select name="condition" class="w-full border rounded-md px-2 py-1.5 text-sm">
+          <option value="">All</option>
+          {% for value, label in condition_choices %}
+          <option value="{{ value }}" {% if selected_condition == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <h3 class="font-semibold text-sm mb-2">Brand</h3>
+        <select name="brand" class="w-full border rounded-md px-2 py-1.5 text-sm">
+          <option value="">All</option>
+          {% for b in brands %}
+          <option value="{{ b.slug }}" {% if selected_brand == b.slug %}selected{% endif %}>{{ b.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <h3 class="font-semibold text-sm mb-2">Price Range (৳)</h3>
+        <div class="flex gap-2">
+          <input type="number" name="min_price" value="{{ min_price }}" placeholder="Min" class="w-1/2 border rounded-md px-2 py-1.5 text-sm">
+          <input type="number" name="max_price" value="{{ max_price }}" placeholder="Max" class="w-1/2 border rounded-md px-2 py-1.5 text-sm">
+        </div>
+      </div>
+
+      <div>
+        <h3 class="font-semibold text-sm mb-2">Sort By</h3>
+        <select name="sort" class="w-full border rounded-md px-2 py-1.5 text-sm">
+          <option value="">Relevance</option>
+          <option value="newest" {% if sort == "newest" %}selected{% endif %}>Newest</option>
+          <option value="price_asc" {% if sort == "price_asc" %}selected{% endif %}>Price: Low to High</option>
+          <option value="price_desc" {% if sort == "price_desc" %}selected{% endif %}>Price: High to Low</option>
+        </select>
+      </div>
+
+      <button class="w-full bg-brand text-white text-sm font-semibold py-2 rounded-md hover:bg-brand-dark">Apply Filters</button>
+    </form>
+  </aside>
+
+  <!-- Product grid -->
+  <div class="flex-1">
+    {% if page_obj.object_list %}
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+      {% for product in page_obj %}
+        {% include "catalog/_product_card.html" %}
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.paginator.num_pages > 1 %}
+    <div class="flex justify-center gap-2 mt-8">
+      {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}" class="px-3 py-1.5 border rounded-md text-sm hover:bg-gray-50">Prev</a>
+      {% endif %}
+      <span class="px-3 py-1.5 text-sm text-gray-500">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}" class="px-3 py-1.5 border rounded-md text-sm hover:bg-gray-50">Next</a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="bg-white border rounded-lg p-10 text-center text-gray-500">
+      No products found. Try adjusting your filters.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
